@@ -8,7 +8,7 @@ export default function GameGrid({ games, category }: { games: Game[]; category:
   return (
     <div className="grid grid-cols-3 gap-x-3 gap-y-5 px-4">
       {filtered.map((game) => (
-        <Link href={`/topup/${game.slug}`} key={game.id} className="min-w-0">
+        <Link href={`/topup?game=${encodeURIComponent(game.slug)}`} key={game.id} className="min-w-0">
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-200 shadow-sm">
             {game.image_url ? (
               <img src={game.image_url} alt={game.name} loading="lazy" className="h-full w-full object-cover" />
