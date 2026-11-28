@@ -5,3 +5,6 @@ out
 .wrangler
 .dev.vars
 .DS_Store
+.open-next
+.vercel
+cloudflare-env.d.ts
