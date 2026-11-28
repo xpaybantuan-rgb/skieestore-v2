@@ -1,4 +1,5 @@
 import { supabase, type StoreFlashSale, type StoreGame, type StoreProduct } from "@/lib/supabase";
+import { fallbackGames } from "@/data/games";
 
 export async function getStoreGames(): Promise<StoreGame[]> {
   if (!supabase) return [];
@@ -10,7 +11,7 @@ export async function getStoreGames(): Promise<StoreGame[]> {
 }
 
 export async function getGameBySlug(slug: string): Promise<StoreGame | null> {
-  if (!supabase) return null;
+  if (!supabase) return (fallbackGames.find((game) => game.slug === slug) as StoreGame | undefined) ?? null;
   const { data, error } = await supabase.from("xpaypoint_games")
     .select("id,slug,name,category,image_url,banner_url,sort_order")
     .eq("slug", slug).eq("is_active", true).maybeSingle();
