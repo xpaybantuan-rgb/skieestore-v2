@@ -7,7 +7,6 @@ import { fallbackGames } from "@/data/games";
 import { getActiveFlashSales, getStoreGames, getStoreProductsForPromo } from "@/lib/store-data";
 
 export const runtime = "edge";
-export const revalidate = 60;
 
 export default async function HomePage() {
   const [remoteGames, flashSales] = await Promise.all([getStoreGames(), getActiveFlashSales()]);
