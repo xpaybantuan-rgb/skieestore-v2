@@ -1,0 +1,4 @@
+"use client";
+import { Crown, Home, ReceiptText, Gift, UserRound } from "lucide-react";
+const tabs=[["Beranda",Home],["Transaksi",ReceiptText],["Promo",Gift],["SKIEE PRO",Crown],["Profil",UserRound]] as const;
+export default function BottomNav(){return <nav className="fixed bottom-0 left-1/2 z-40 grid w-full max-w-md -translate-x-1/2 grid-cols-5 border-t border-slate-100 bg-white/95 px-2 pb-2 pt-2 backdrop-blur">{tabs.map(([label,Icon],i)=><a key={label} href="#" className={"flex flex-col items-center gap-1 py-1 text-[9px] font-medium "+(i===0?"text-blue-700":"text-slate-400")}><Icon size={19}/>{label}</a>)}</nav>}
