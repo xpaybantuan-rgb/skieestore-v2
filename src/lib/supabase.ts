@@ -27,6 +27,7 @@ export type StoreProduct = {
   base_price: number | null;
   sort_order: number;
   metadata: Record<string, unknown> | null;
+  promo_price?: number | null;
 };
 
 export type StoreFlashSale = {
