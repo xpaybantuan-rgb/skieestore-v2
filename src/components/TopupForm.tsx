@@ -13,6 +13,7 @@ export default function TopupForm({ game, products }: { game: StoreGame; product
   const [payment, setPayment] = useState("QRIS");
   const [notice, setNotice] = useState("");
   const selected = useMemo(() => products.find((product) => product.id === selectedProduct), [products, selectedProduct]);
+  const displayPrice = (product: StoreProduct) => product.promo_price && product.promo_price < product.sell_price ? product.promo_price : product.sell_price;
 
   return (
     <main className="mx-auto min-h-screen max-w-md bg-slate-50 pb-28">
@@ -40,7 +41,7 @@ export default function TopupForm({ game, products }: { game: StoreGame; product
 
         <section className="rounded-2xl bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">2</span><h2 className="text-sm font-bold text-slate-800">Pilih Nominal</h2></div>
-          {products.length ? <div className="grid grid-cols-2 gap-2">{products.map((product) => <button type="button" key={product.id} onClick={() => setSelectedProduct(product.id)} className={`relative rounded-xl border p-3 text-left transition ${selectedProduct === product.id ? "border-blue-600 bg-blue-50 ring-1 ring-blue-500" : "border-slate-200 bg-white"}`}><span className="block pr-1 text-xs font-semibold text-slate-700">{product.name}</span><span className="mt-2 block text-sm font-extrabold text-blue-800">{rupiah(product.sell_price)}</span>{product.base_price && product.base_price > product.sell_price ? <span className="absolute right-2 top-2 rounded-full bg-red-500 px-1.5 py-0.5 text-[8px] font-bold text-white">PROMO</span> : null}{selectedProduct === product.id ? <CheckCircle2 size={16} className="absolute bottom-3 right-2 text-blue-700" /> : null}</button>)}</div> : <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Produk belum tersedia untuk game ini.</p>}
+          {products.length ? <div className="grid grid-cols-2 gap-2">{products.map((product) => <button type="button" key={product.id} onClick={() => setSelectedProduct(product.id)} className={`relative rounded-xl border p-3 text-left transition ${selectedProduct === product.id ? "border-blue-600 bg-blue-50 ring-1 ring-blue-500" : "border-slate-200 bg-white"}`}><span className="block pr-1 text-xs font-semibold text-slate-700">{product.name}</span><span className="mt-2 block text-sm font-extrabold text-blue-800">{rupiah(displayPrice(product))}</span>{product.promo_price && product.promo_price < product.sell_price ? <span className="absolute right-2 top-2 rounded-full bg-red-500 px-1.5 py-0.5 text-[8px] font-bold text-white">PROMO</span> : null}{selectedProduct === product.id ? <CheckCircle2 size={16} className="absolute bottom-3 right-2 text-blue-700" /> : null}</button>)}</div> : <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Produk belum tersedia untuk game ini.</p>}
         </section>
 
         <section className="rounded-2xl bg-white p-4 shadow-sm">
@@ -52,7 +53,7 @@ export default function TopupForm({ game, products }: { game: StoreGame; product
 
       {notice ? <p role="status" className="mx-4 mt-3 rounded-xl bg-blue-50 p-3 text-xs text-blue-800">{notice}</p> : null}
       <footer className="fixed bottom-0 left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-slate-100 bg-white p-3 pb-[max(env(safe-area-inset-bottom),12px)] shadow-sm">
-        <div className="mb-2 flex items-center justify-between px-1"><span className="text-xs text-slate-500">{selected?.name ?? "Pilih nominal terlebih dahulu"}</span><strong className="text-sm text-slate-900">{selected ? rupiah(selected.sell_price) : "—"}</strong></div>
+        <div className="mb-2 flex items-center justify-between px-1"><span className="text-xs text-slate-500">{selected?.name ?? "Pilih nominal terlebih dahulu"}</span><strong className="text-sm text-slate-900">{selected ? rupiah(displayPrice(selected)) : "—"}</strong></div>
         <button type="button" disabled={!userId.trim() || !selected} onClick={() => setNotice("Form sudah dipilih. Pembuatan pesanan dan pembayaran gateway belum diaktifkan; tidak ada transaksi yang dikirim.")} className="w-full rounded-full bg-blue-700 py-3.5 text-sm font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:bg-slate-300">Beli Sekarang</button>
       </footer>
     </main>
