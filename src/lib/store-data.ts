@@ -9,6 +9,25 @@ export async function getStoreGames(): Promise<StoreGame[]> {
   return (data ?? []) as StoreGame[];
 }
 
+export async function getGameBySlug(slug: string): Promise<StoreGame | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("xpaypoint_games")
+    .select("id,slug,name,category,image_url,banner_url,sort_order")
+    .eq("slug", slug).eq("is_active", true).maybeSingle();
+  if (error) { console.error("Game detail read failed:", error.message); return null; }
+  return (data as StoreGame | null) ?? null;
+}
+
+export async function getProductsForGame(gameId: string): Promise<StoreProduct[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("xpaypoint_products")
+    .select("id,game_id,name,description,nominal_value,sell_price,base_price,sort_order,metadata")
+    .eq("game_id", gameId).eq("is_active", true)
+    .order("sort_order", { ascending: true }).order("sell_price", { ascending: true });
+  if (error) { console.error("Game products read failed:", error.message); return []; }
+  return (data ?? []) as StoreProduct[];
+}
+
 export async function getActiveFlashSales(): Promise<StoreFlashSale[]> {
   if (!supabase) return [];
   const now = new Date().toISOString();
