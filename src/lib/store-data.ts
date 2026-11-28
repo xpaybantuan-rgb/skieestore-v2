@@ -26,7 +26,16 @@ export async function getProductsForGame(gameId: string): Promise<StoreProduct[]
     .eq("game_id", gameId).eq("is_active", true)
     .order("sort_order", { ascending: true }).order("sell_price", { ascending: true });
   if (error) { console.error("Game products read failed:", error.message); return []; }
-  return (data ?? []) as StoreProduct[];
+  const products = (data ?? []) as StoreProduct[];
+  if (!products.length) return [];
+  const now = new Date().toISOString();
+  const { data: sales, error: salesError } = await supabase.from("xpaypoint_flash_sales")
+    .select("product_id,promo_price").eq("is_active", true)
+    .lte("starts_at", now).gte("ends_at", now)
+    .in("product_id", products.map((product) => product.id));
+  if (salesError) console.error("Product flash sale lookup failed:", salesError.message);
+  const promoPrices = new Map((sales ?? []).map((sale) => [sale.product_id, sale.promo_price]));
+  return products.map((product) => ({ ...product, promo_price: promoPrices.get(product.id) ?? null }));
 }
 
 export async function getActiveFlashSales(): Promise<StoreFlashSale[]> {
